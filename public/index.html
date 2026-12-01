@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#0c0e14">
+  <title>Canvas Checklist</title>
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='9' fill='%238b8cff'/%3E%3Cpath d='M9 16.5l4.5 4.5L23 11' fill='none' stroke='%230b0c12' stroke-width='3.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+<body>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Canvas Checklist home">
+      <span class="brand-mark" aria-hidden="true">✓</span>
+      <span class="brand-text">Canvas<span>Checklist</span></span>
+    </a>
+
+    <div class="topbar-status" title="">
+      <span class="status-dot is-idle" id="status-dot" aria-hidden="true"></span>
+      <span id="sync-status">No calendar connected</span>
+    </div>
+
+    <div class="topbar-actions">
+      <button id="sync-btn" class="btn btn-ghost" type="button" disabled>
+        <span class="spin-icon" aria-hidden="true">⟳</span> Sync now
+      </button>
+      <button id="feeds-btn" class="btn btn-primary" type="button">Calendar feed</button>
+    </div>
+  </header>
+
+  <div class="shell">
+    <aside class="sidebar">
+      <div class="side-section">
+        <p class="side-label">Views</p>
+        <nav class="nav-list" aria-label="Views">
+          <button class="nav-item is-active" data-view="checklist" type="button">
+            <span class="nav-icon" aria-hidden="true">☑</span>
+            <span class="nav-text">Assignments</span>
+            <span class="nav-count" id="nav-open-count">0</span>
+          </button>
+          <button class="nav-item" data-view="calendar" type="button">
+            <span class="nav-icon" aria-hidden="true">▦</span>
+            <span class="nav-text">Calendar</span>
+          </button>
+        </nav>
+      </div>
+
+      <div class="side-section">
+        <p class="side-label">Classes</p>
+        <div class="class-list" id="class-list"></div>
+      </div>
+
+      <div class="side-section side-summary" id="sidebar-summary"></div>
+
+      <p class="side-note">Canvas feeds are read-only. Your feed link and checkmarks stay in this browser, and survive every sync.</p>
+    </aside>
+
+    <main class="main">
+      <section class="view" id="welcome-view" hidden>
+        <div class="welcome">
+          <div class="welcome-copy">
+            <p class="eyebrow">Canvas → checklist</p>
+            <h1>Every assignment,<br>in one place.</h1>
+            <p class="lede">
+              Paste your Canvas calendar feed link and this app turns it into a checklist grouped by
+              class — with a month calendar, due dates, and checkmarks that stay put between syncs.
+            </p>
+            <div class="welcome-actions">
+              <button class="btn btn-primary btn-lg" data-open-feeds type="button">Connect Canvas</button>
+              <button class="btn btn-ghost btn-lg" id="welcome-demo" type="button">Load a sample semester</button>
+            </div>
+            <p class="fineprint">No password, no Canvas app install — just the private calendar feed link from your Canvas Calendar page.</p>
+          </div>
+
+          <ol class="welcome-steps">
+            <li>
+              <span class="step-num">1</span>
+              <div>
+                <strong>Open Canvas Calendar</strong>
+                <p>Click <em>Calendar</em> in Canvas's global navigation.</p>
+              </div>
+            </li>
+            <li>
+              <span class="step-num">2</span>
+              <div>
+                <strong>Copy the Calendar Feed</strong>
+                <p>In the sidebar, click <em>Calendar Feed</em> and copy the whole <code>.ics</code> link.</p>
+              </div>
+            </li>
+            <li>
+              <span class="step-num">3</span>
+              <div>
+                <strong>Paste it here</strong>
+                <p>Every sync pulls in new assignments and updated due dates from all your classes.</p>
+              </div>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section class="view" id="checklist-view" hidden>
+        <div class="view-head">
+          <div class="view-heading">
+            <p class="eyebrow" id="checklist-eyebrow">All classes</p>
+            <h1 id="checklist-title">Assignments</h1>
+            <p class="subline" id="checklist-subline"></p>
+          </div>
+          <div class="progress-card" id="progress-card"></div>
+        </div>
+
+        <div class="toolbar">
+          <label class="search-field">
+            <span class="search-icon" aria-hidden="true">⌕</span>
+            <input type="search" id="search-input" placeholder="Search assignments or classes" autocomplete="off" spellcheck="false">
+          </label>
+          <div class="segmented" id="filter-group" role="group" aria-label="Filter assignments">
+            <button data-filter="open" class="is-active" type="button">Open</button>
+            <button data-filter="done" type="button">Done</button>
+            <button data-filter="all" type="button">All</button>
+          </div>
+        </div>
+
+        <div class="checklist" id="checklist" aria-live="polite"></div>
+      </section>
+
+      <section class="view" id="calendar-view" hidden>
+        <div class="view-head calendar-head">
+          <div class="month-control">
+            <button class="icon-btn" id="prev-month" type="button" aria-label="Previous month">‹</button>
+            <div class="view-heading month-heading">
+              <p class="eyebrow" id="calendar-eyebrow">All classes</p>
+              <h1 id="month-title">Month</h1>
+            </div>
+            <button class="icon-btn" id="next-month" type="button" aria-label="Next month">›</button>
+            <button class="btn btn-ghost btn-sm" id="today-btn" type="button">Today</button>
+          </div>
+          <div class="legend" aria-hidden="true">
+            <span><i class="swatch is-assignment"></i> Assignment</span>
+            <span><i class="swatch is-event"></i> Event</span>
+          </div>
+        </div>
+
+        <div class="calendar-layout">
+          <div class="calendar" id="calendar"></div>
+          <aside class="day-panel" id="day-panel" aria-live="polite"></aside>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <dialog id="feeds-dialog" class="dialog" aria-labelledby="dialog-title">
+    <form method="dialog" class="dialog-close">
+      <button class="icon-btn" type="submit" aria-label="Close">✕</button>
+    </form>
+
+    <header class="dialog-head">
+      <h2 id="dialog-title">Canvas calendar feed</h2>
+      <p>Paste the private iCal link from Canvas. Each sync pulls the latest assignments, due dates, and class events.</p>
+    </header>
+
+    <form id="add-feed-form" class="add-feed" novalidate>
+      <label for="feed-url">Feed link</label>
+      <div class="input-row">
+        <input id="feed-url" name="url" type="url" placeholder="https://school.instructure.com/feeds/calendars/user_….ics"
+               required spellcheck="false" autocomplete="off">
+        <button class="btn btn-primary" type="submit" id="add-feed-btn">Connect</button>
+      </div>
+      <p class="form-error" id="feed-error" hidden></p>
+    </form>
+
+    <div class="dialog-section">
+      <h3>Where to find it</h3>
+      <ol class="mini-steps">
+        <li>Open <strong>Canvas → Calendar</strong>.</li>
+        <li>Click <strong>Calendar Feed</strong> in the sidebar.</li>
+        <li>Copy the entire <code>.ics</code> link, then paste it above.</li>
+      </ol>
+    </div>
+
+    <div class="dialog-section">
+      <h3>Connected calendars</h3>
+      <ul class="feed-list" id="feed-list"></ul>
+    </div>
+
+    <footer class="dialog-foot">
+      <button class="btn btn-ghost btn-sm" id="demo-btn" type="button">Use sample semester</button>
+      <p class="fineprint">
+        Treat the feed link like a password — anyone with it can read your Canvas calendar.
+        It is kept only in this browser's local storage, never in a database on the server.
+      </p>
+    </footer>
+  </dialog>
+
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script type="module" src="/app.js"></script>
+</body>
+</html>
