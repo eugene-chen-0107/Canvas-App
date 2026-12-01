@@ -2,18 +2,21 @@
   "name": "canvas-checklist",
   "version": "1.0.0",
   "private": true,
-  "description": "Turn a Canvas calendar feed (.ics) into a per-class assignment checklist and month calendar.",
+  "description": "Canvas calendar feed → per-class assignment checklist, month calendar, and repeating tasks, with accounts so every device stays in sync.",
   "type": "module",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
-    "dev": "node --watch server.js"
+    "dev": "node --watch server.js",
+    "test": "node test/api.test.mjs"
   },
   "engines": {
     "node": ">=20"
   },
   "dependencies": {
+    "@electric-sql/pglite": "^0.6.1",
     "express": "^4.22.3",
-    "node-ical": "^0.27.7"
+    "node-ical": "^0.27.7",
+    "pg": "^8.23.1"
   }
 }

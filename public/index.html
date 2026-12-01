@@ -17,19 +17,30 @@
 
     <div class="topbar-status" title="">
       <span class="status-dot is-idle" id="status-dot" aria-hidden="true"></span>
-      <span id="sync-status">No calendar connected</span>
+      <span id="sync-status">Not signed in</span>
     </div>
 
-    <div class="topbar-actions">
+    <div class="topbar-actions" id="topbar-actions" hidden>
       <button id="sync-btn" class="btn btn-ghost" type="button" disabled>
         <span class="spin-icon" aria-hidden="true">⟳</span> Sync now
       </button>
-      <button id="feeds-btn" class="btn btn-primary" type="button">Calendar feed</button>
+      <button id="feeds-btn" class="btn btn-ghost" type="button">Calendar feed</button>
+      <button id="add-btn" class="btn btn-primary" type="button" data-add-item>
+        <span aria-hidden="true">＋</span> Add
+      </button>
+      <details class="account" id="account">
+        <summary aria-label="Account menu"><span class="avatar" id="account-initial">?</span></summary>
+        <div class="account-menu">
+          <p class="account-email" id="account-email"></p>
+          <p class="account-hint">Saved to your account, so every device sees the same checklist.</p>
+          <button class="btn btn-ghost btn-sm" id="signout-btn" type="button">Sign out</button>
+        </div>
+      </details>
     </div>
   </header>
 
   <div class="shell">
-    <aside class="sidebar">
+    <aside class="sidebar" id="sidebar" hidden>
       <div class="side-section">
         <p class="side-label">Views</p>
         <nav class="nav-list" aria-label="Views">
@@ -52,24 +63,89 @@
 
       <div class="side-section side-summary" id="sidebar-summary"></div>
 
-      <p class="side-note">Canvas feeds are read-only. Your feed link and checkmarks stay in this browser, and survive every sync.</p>
+      <p class="side-note">Canvas feeds are read-only. Checkmarks, repeating tasks and your own events live in your account, and survive every sync.</p>
     </aside>
 
     <main class="main">
+      <section class="view auth-view" id="auth-view" hidden>
+        <div class="auth" id="auth-panel">
+          <div class="auth-copy">
+            <p class="eyebrow">Canvas → checklist</p>
+            <h1>Every assignment,<br>on every device.</h1>
+            <p class="lede">
+              Sign in once and your classes, checkmarks, repeating tasks and events follow you — laptop,
+              phone, or the computer in the library.
+            </p>
+            <ol class="welcome-steps">
+              <li>
+                <span class="step-num">1</span>
+                <div>
+                  <strong>Create an account</strong>
+                  <p>An email and a password is all it takes.</p>
+                </div>
+              </li>
+              <li>
+                <span class="step-num">2</span>
+                <div>
+                  <strong>Connect Canvas</strong>
+                  <p>Paste the private calendar feed link from Canvas → Calendar → Calendar Feed.</p>
+                </div>
+              </li>
+              <li>
+                <span class="step-num">3</span>
+                <div>
+                  <strong>Add your own work</strong>
+                  <p>Events, one-off tasks, and things that repeat every day.</p>
+                </div>
+              </li>
+            </ol>
+          </div>
+
+          <div class="auth-card">
+            <div class="segmented" id="auth-mode" role="group" aria-label="Sign in or create an account">
+              <button type="button" data-mode="signin" class="is-active">Sign in</button>
+              <button type="button" data-mode="signup">Create account</button>
+            </div>
+
+            <form id="auth-form" novalidate>
+              <label class="field">
+                <span>Email</span>
+                <input id="auth-email" name="email" type="email" autocomplete="email" spellcheck="false" required>
+              </label>
+              <label class="field" id="auth-name-field" hidden>
+                <span>Name <em>(optional)</em></span>
+                <input id="auth-name" name="name" type="text" autocomplete="name" maxlength="120">
+              </label>
+              <label class="field">
+                <span>Password</span>
+                <input id="auth-password" name="password" type="password" autocomplete="current-password" minlength="8" required>
+              </label>
+              <p class="form-error" id="auth-error" hidden></p>
+              <button class="btn btn-primary btn-lg auth-submit" type="submit" id="auth-submit">Sign in</button>
+            </form>
+
+            <p class="fineprint" id="auth-fineprint">
+              Your Canvas feed link and checkmarks are kept in your account, not in this browser.
+            </p>
+          </div>
+        </div>
+      </section>
+
       <section class="view" id="welcome-view" hidden>
         <div class="welcome">
           <div class="welcome-copy">
-            <p class="eyebrow">Canvas → checklist</p>
-            <h1>Every assignment,<br>in one place.</h1>
+            <p class="eyebrow">Signed in as <span id="welcome-email"></span></p>
+            <h1>Your semester,<br>ready when you are.</h1>
             <p class="lede">
-              Paste your Canvas calendar feed link and this app turns it into a checklist grouped by
-              class — with a month calendar, due dates, and checkmarks that stay put between syncs.
+              Connect your Canvas calendar feed to import every assignment, or start by adding your own
+              tasks and events. Nothing here is read-only — check things off, add what Canvas does not
+              know about, delete what you do not need.
             </p>
             <div class="welcome-actions">
               <button class="btn btn-primary btn-lg" data-open-feeds type="button">Connect Canvas</button>
-              <button class="btn btn-ghost btn-lg" id="welcome-demo" type="button">Load a sample semester</button>
+              <button class="btn btn-ghost btn-lg" id="welcome-add" data-add-item type="button">Add your first item</button>
             </div>
-            <p class="fineprint">No password, no Canvas app install — just the private calendar feed link from your Canvas Calendar page.</p>
+            <p class="fineprint">No Canvas app install — just the private calendar feed link from your Canvas Calendar page.</p>
           </div>
 
           <ol class="welcome-steps">
@@ -135,7 +211,7 @@
             <button class="btn btn-ghost btn-sm" id="today-btn" type="button">Today</button>
           </div>
           <div class="legend" aria-hidden="true">
-            <span><i class="swatch is-assignment"></i> Assignment</span>
+            <span><i class="swatch is-assignment"></i> Task</span>
             <span><i class="swatch is-event"></i> Event</span>
           </div>
         </div>
@@ -155,7 +231,7 @@
 
     <header class="dialog-head">
       <h2 id="dialog-title">Canvas calendar feed</h2>
-      <p>Paste the private iCal link from Canvas. Each sync pulls the latest assignments, due dates, and class events.</p>
+      <p>Paste the private iCal link from Canvas. Each sync pulls the latest assignments, due dates, and class events into your account.</p>
     </header>
 
     <form id="add-feed-form" class="add-feed" novalidate>
@@ -183,12 +259,75 @@
     </div>
 
     <footer class="dialog-foot">
-      <button class="btn btn-ghost btn-sm" id="demo-btn" type="button">Use sample semester</button>
+      <button class="btn btn-ghost btn-sm" id="sample-btn" type="button">Add sample tasks</button>
       <p class="fineprint">
-        Treat the feed link like a password — anyone with it can read your Canvas calendar.
-        It is kept only in this browser's local storage, never in a database on the server.
+        Treat the feed link like a password — anyone with it can read your Canvas calendar. It is stored
+        with your account so your devices stay in sync, and only you can see the assignments it produces.
       </p>
     </footer>
+  </dialog>
+
+  <dialog id="item-dialog" class="dialog" aria-labelledby="item-dialog-title">
+    <form method="dialog" class="dialog-close">
+      <button class="icon-btn" type="submit" aria-label="Close">✕</button>
+    </form>
+
+    <header class="dialog-head">
+      <h2 id="item-dialog-title">Add to your checklist</h2>
+      <p>A task, an event, or something that repeats every day. Only you can see it.</p>
+    </header>
+
+    <form id="item-form" class="item-form" novalidate>
+      <div class="segmented" id="kind-group" role="group" aria-label="Item type">
+        <button type="button" data-kind="task" class="is-active">Task</button>
+        <button type="button" data-kind="event">Event</button>
+      </div>
+
+      <label class="field">
+        <span>What is it?</span>
+        <input id="item-title" name="title" type="text" maxlength="300" placeholder="Read chapter 5" required>
+      </label>
+
+      <div class="field-row">
+        <label class="field">
+          <span>Class</span>
+          <input id="item-course" name="course" type="text" list="course-options" maxlength="120" placeholder="BIO 110">
+          <datalist id="course-options"></datalist>
+        </label>
+        <label class="field">
+          <span>Date</span>
+          <input id="item-date" name="date" type="date" required>
+        </label>
+      </div>
+
+      <div class="field-row">
+        <label class="field">
+          <span>Time <em>(optional)</em></span>
+          <input id="item-time" name="time" type="time">
+        </label>
+        <label class="field">
+          <span>Repeats</span>
+          <select id="item-repeat" name="repeats">
+            <option value="">Just once</option>
+            <option value="daily">Every day</option>
+            <option value="weekdays">Every weekday</option>
+            <option value="weekly">Every week</option>
+          </select>
+        </label>
+      </div>
+
+      <label class="field">
+        <span>Notes <em>(optional)</em></span>
+        <textarea id="item-notes" name="notes" rows="2" maxlength="2000" placeholder="What to bring, page numbers, anything useful"></textarea>
+      </label>
+
+      <p class="form-error" id="item-error" hidden></p>
+
+      <div class="dialog-actions">
+        <button class="btn btn-ghost" type="button" id="item-cancel">Cancel</button>
+        <button class="btn btn-primary" type="submit" id="item-save">Add</button>
+      </div>
+    </form>
   </dialog>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>

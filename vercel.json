@@ -3,7 +3,7 @@
   "framework": null,
   "outputDirectory": "public",
   "functions": {
-    "api/feed.js": {
+    "api/*.js": {
       "maxDuration": 30
     }
   }
