@@ -79,6 +79,7 @@ const els = {
   accountInitial: document.querySelector('#account-initial'),
   accountEmail: document.querySelector('#account-email'),
   signoutBtn: document.querySelector('#signout-btn'),
+  shell: document.querySelector('#shell'),
   sidebar: document.querySelector('#sidebar'),
   navItems: [...document.querySelectorAll('.nav-item')],
   navOpenCount: document.querySelector('#nav-open-count'),
@@ -331,6 +332,8 @@ function render() {
 
   els.authView.hidden = signedIn;
   els.sidebar.hidden = !signedIn;
+  // Without the sidebar the grid would keep its 258px column and squeeze main.
+  els.shell.classList.toggle('is-solo', !signedIn);
   els.topbarActions.hidden = !signedIn;
   els.welcome.hidden = !signedIn || hasData || ui.view !== 'checklist';
 
